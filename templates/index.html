@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodShare | Waste Food Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">♧</span><span>FoodShare</span></div>
+  <span class="tagline">Share food. Reduce waste. Help people.</span>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">WASTE FOOD MANAGEMENT SYSTEM</p>
+      <h1>Good food deserves<br><span>a second chance.</span></h1>
+      <p class="hero-copy">Connect surplus food with people and organizations who can use it.</p>
+      <a class="primary-link" href="#donate">Donate food <span>→</span></a>
+    </div>
+    <div class="hero-art" aria-label="Food donation illustration">
+      <div class="plate">🥗</div><div class="leaf leaf-one">✦</div><div class="leaf leaf-two">✦</div>
+      <div class="art-caption">A little sharing<br>goes a long way.</div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span class="stat-icon">🍱</span><div><strong>{{ total }}</strong><small>Total listings</small></div></div>
+    <div class="stat"><span class="stat-icon">🟢</span><div><strong>{{ available }}</strong><small>Available now</small></div></div>
+    <div class="stat"><span class="stat-icon">🤝</span><div><strong>{{ claimed }}</strong><small>Claimed</small></div></div>
+  </section>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <section class="content-grid">
+    <section class="panel" id="donate">
+      <div class="section-heading"><div><p class="eyebrow">FOR DONORS</p><h2>Post a food donation</h2></div><span class="heading-icon">＋</span></div>
+      <form action="{{ url_for('add_donation') }}" method="POST">
+        <label>Donor / organization name<input name="donor_name" placeholder="e.g. Sai Restaurant" required></label>
+        <label>Food name<input name="food_name" placeholder="e.g. Vegetable rice packets" required></label>
+        <div class="two-col">
+          <label>Quantity (packets)<input type="number" name="quantity" min="1" placeholder="20" required></label>
+          <label>Safe collection before<input type="datetime-local" name="expiry_time" required></label>
+        </div>
+        <label>Pickup location<input name="location" placeholder="Area, city" required></label>
+        <button class="submit-btn" type="submit">＋ Add donation</button>
+      </form>
+      <p class="safety-note">♧ Only list food that has been safely prepared, stored and is suitable for donation.</p>
+    </section>
+
+    <section class="listings">
+      <div class="section-heading"><div><p class="eyebrow">COMMUNITY BOARD</p><h2>Food available nearby</h2></div><span class="count">{{ available }} open</span></div>
+      {% if donations %}
+        <div class="donation-list">
+        {% for item in donations %}
+          <article class="donation-card">
+            <div class="food-emoji">🍛</div>
+            <div class="food-info">
+              <div class="food-title-row"><h3>{{ item.food_name }}</h3><span class="status {{ item.status|lower }}">{{ item.status }}</span></div>
+              <p>Donated by <strong>{{ item.donor_name }}</strong></p>
+              <p>📦 {{ item.quantity }} packets &nbsp; · &nbsp; 📍 {{ item.location }}</p>
+              <p class="expiry">Collect before: {{ item.expiry_time }}</p>
+              <div class="actions">
+                {% if item.status == 'Available' %}
+                <form action="{{ url_for('claim_donation', donation_id=item.id) }}" method="POST"><button class="claim-btn">Claim food</button></form>
+                {% endif %}
+                <form action="{{ url_for('delete_donation', donation_id=item.id) }}" method="POST" onsubmit="return confirm('Delete this listing?')"><button class="delete-btn">Delete</button></form>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty"><div>🥬</div><h3>No donations yet</h3><p>Be the first to share surplus food with your community.</p></div>
+      {% endif %}
+    </section>
+  </section>
+  <footer>FoodShare · A student project to reduce food waste · <span>Food safety comes first</span></footer>
+</main>
+</body>
+</html>
